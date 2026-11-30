@@ -6,6 +6,7 @@ import { obtenerInstancia, suspenderPorCuotaSiCorresponde } from './instancia.se
 import { leerCobro, pendientesDeCobro } from './cobro-cea.service.js';
 import { obtenerCotizacion } from './dolar-blue.service.js';
 import { registrarAccion } from './registro.service.js';
+import { horaNegocio } from '../utils/fecha-negocio.js';
 
 // Revisión de la cuota (a los 30 s de arrancar y cada hora, ver server.js): suspende sola la
 // instalación cuando el pago más viejo sin pagar lleva los días configurados vencido, y le manda los
@@ -16,6 +17,14 @@ import { registrarAccion } from './registro.service.js';
 // suspensión automática y al suspenderse.
 
 export const CONCEPTOS_AVISO = ['abono', 'implementacion'];
+
+// Los avisos y la suspensión automática van de día (pedido del usuario, 2026-11-30: «tiene que enviarlo
+// tipo 10 am... a la noche no»): la revisión solo actúa de 10 a 20, hora argentina. Lo que toque fuera de
+// ese horario sale en la primera pasada desde las 10. "Enviar aviso ahora" y los pagos no dependen de esto.
+export const HORARIO_REVISION = { desde: 10, hasta: 20 };
+export function enHorarioDeRevision(hora = horaNegocio()) {
+  return hora >= HORARIO_REVISION.desde && hora < HORARIO_REVISION.hasta;
+}
 
 // La etapa de un cobro pendiente hoy, o null si todavía no entró en el período de aviso.
 export function tipoDeAviso(pendiente, avisoDias) {
@@ -81,6 +90,7 @@ async function anotarYEncolar({ concepto, tipo, vence, para, correo, siempre }) 
 // suspensión no depende del correo: se hace aunque no haya SMTP configurado.
 // Devuelve { suspendida, avisos } (los avisos encolados, "concepto:tipo").
 export async function revisarCuota() {
+  if (!enHorarioDeRevision()) return { suspendida: false, avisos: [] };
   const suspendida = await suspenderPorCuotaSiCorresponde();
   if (suspendida) await registrarAccion('instalacion-suspendida', { detalle: { automatica: true, motivo: 'Cuota impaga' } });
   if (suspendida) console.log('[cuota] instalación suspendida automáticamente por cuota impaga');

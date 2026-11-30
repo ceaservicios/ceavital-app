@@ -33,6 +33,11 @@ export function hoyNegocio(ahora = new Date()) {
   return `${p.year}-${p.month}-${p.day}`;
 }
 
+// La hora de ahora en Argentina, de 0 a 23.
+export function horaNegocio(ahora = new Date()) {
+  return Number(new Intl.DateTimeFormat('en-GB', { timeZone: ZONA_NEGOCIO, hour: '2-digit', hourCycle: 'h23' }).format(ahora));
+}
+
 // 'AAAA-MM-DD' que existe en el calendario (un 2026-02-30 no pasa).
 export function esDiaValido(valor) {
   if (typeof valor !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;

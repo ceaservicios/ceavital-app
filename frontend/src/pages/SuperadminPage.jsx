@@ -598,7 +598,7 @@ export default function SuperadminPage() {
             suspende automáticamente.
           </li>
           <li>
-            Los avisos salen solos en la revisión de cada hora. «Enviar aviso del abono» y «Enviar aviso de la cuota» (en Implementación) lo
+            Los avisos salen solos en la revisión de cada hora, de 10 a 20 (hora argentina); la suspensión automática, también. «Enviar aviso del abono» y «Enviar aviso de la cuota» (en Implementación) lo
             envían en el momento; si esa etapa ya se avisó, se reenvía.
           </li>
         </ul>
